@@ -1,16 +1,40 @@
 /**
  * MaaCare Authentication Edge Function
- * 
+ *
  * Handles ASHA worker login with JWT token generation.
- * Uses bcrypt password verification.
+ * Uses bcryptjs (npm) for password verification and Web Crypto API for JWT.
  */
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import * as bcrypt from "https://deno.land/x/bcrypt@v0.4.1/mod.ts";
-import { create } from "https://deno.land/x/djwt@v3.0.1/mod.ts";
+import bcryptjs from "npm:bcryptjs@2.4.3";
 import { corsHeaders } from "../_shared/cors.ts";
 
 const JWT_SECRET = 'maacare-jwt-secret-2024-healthcare';
+
+// ── Minimal HS256 JWT using Web Crypto API (no external dependency) ──────────
+function base64url(input: ArrayBuffer | Uint8Array): string {
+  const bytes = input instanceof ArrayBuffer ? new Uint8Array(input) : input;
+  let str = '';
+  for (const b of bytes) str += String.fromCharCode(b);
+  return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function createJWT(payload: Record<string, unknown>, secret: string): Promise<string> {
+  const header = { alg: 'HS256', typ: 'JWT' };
+  const encHeader  = base64url(new TextEncoder().encode(JSON.stringify(header)));
+  const encPayload = base64url(new TextEncoder().encode(JSON.stringify(payload)));
+  const signingInput = `${encHeader}.${encPayload}`;
+
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(signingInput));
+  return `${signingInput}.${base64url(signature)}`;
+}
 
 serve(async (req: Request): Promise<Response> => {
   if (req.method === 'OPTIONS') {
@@ -45,8 +69,8 @@ serve(async (req: Request): Promise<Response> => {
       );
     }
 
-    // Verify password
-    const passwordValid = await bcrypt.compare(password, worker.password_hash);
+    // Verify password with bcryptjs (npm — reliable in Supabase Edge Runtime)
+    const passwordValid = await bcryptjs.compare(password, worker.password_hash);
     if (!passwordValid) {
       return new Response(
         JSON.stringify({ error: 'Invalid phone number or password' }),
@@ -54,17 +78,8 @@ serve(async (req: Request): Promise<Response> => {
       );
     }
 
-    // Generate JWT token
-    const key = await crypto.subtle.importKey(
-      'raw',
-      new TextEncoder().encode(JWT_SECRET),
-      { name: 'HMAC', hash: 'SHA-256' },
-      false,
-      ['sign', 'verify']
-    );
-
-    const token = await create(
-      { alg: 'HS256', typ: 'JWT' },
+    // Generate JWT token using native Web Crypto API
+    const token = await createJWT(
       {
         sub: worker.id,
         name: worker.name,
@@ -73,7 +88,7 @@ serve(async (req: Request): Promise<Response> => {
         district: worker.district,
         exp: Math.floor(Date.now() / 1000) + (24 * 60 * 60), // 24 hours
       },
-      key
+      JWT_SECRET,
     );
 
     return new Response(
