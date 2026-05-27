@@ -3,6 +3,211 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  :root {
+    /* MaaCare Healthcare Theme - Warm Medical Professional */
+    --background: 40 30% 97%;
+    --foreground: 210 20% 16%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 210 20% 16%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 20% 16%;
+
+    /* Medical teal-green as primary */
+    --primary: 181 47% 33%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 181 20% 92%;
+    --secondary-foreground: 181 47% 25%;
+
+    --muted: 40 20% 92%;
+    --muted-foreground: 210 10% 46%;
+
+    /* Low saturation accent */
+    --accent: 181 12% 90%;
+    --accent-foreground: 181 47% 25%;
+
+    /* Destructive - alert red */
+    --destructive: 2 66% 57%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 40 15% 87%;
+    --input: 40 15% 87%;
+    --ring: 181 47% 33%;
+
+    --radius: 0.625rem;
+
+    /* Risk level colors */
+    --risk-high: 2 66% 57%;
+    --risk-high-bg: 2 66% 95%;
+    --risk-watch: 38 92% 51%;
+    --risk-watch-bg: 38 92% 93%;
+    --risk-low: 142 47% 42%;
+    --risk-low-bg: 142 47% 93%;
+
+    /* Status colors */
+    --success: 142 47% 42%;
+    --warning: 38 92% 51%;
+    --info: 208 79% 51%;
+
+    /* Chart palette */
+    --chart-1: 181 47% 33%;
+    --chart-2: 142 47% 42%;
+    --chart-3: 38 92% 51%;
+    --chart-4: 2 66% 57%;
+    --chart-5: 208 79% 51%;
+
+    /* Sidebar */
+    --sidebar-background: 181 47% 20%;
+    --sidebar-foreground: 181 20% 92%;
+    --sidebar-primary: 181 47% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 181 40% 28%;
+    --sidebar-accent-foreground: 181 20% 95%;
+    --sidebar-border: 181 30% 27%;
+    --sidebar-ring: 181 47% 50%;
+
+    /* Gradients & shadows */
+    --gradient-primary: linear-gradient(135deg, hsl(181, 47%, 33%), hsl(181, 47%, 45%));
+    --gradient-card: linear-gradient(180deg, hsl(0, 0%, 100%), hsl(40, 20%, 98%));
+    --gradient-background: linear-gradient(180deg, hsl(40, 30%, 97%), hsl(181, 15%, 95%));
+    --shadow-card: 0 2px 8px rgba(0,0,0,0.08);
+    --shadow-hover: 0 4px 16px rgba(45,122,123,0.15);
+  }
+
+  .dark {
+    --background: 210 20% 8%;
+    --foreground: 40 20% 94%;
+
+    --card: 210 20% 11%;
+    --card-foreground: 40 20% 94%;
+
+    --popover: 210 20% 11%;
+    --popover-foreground: 40 20% 94%;
+
+    --primary: 181 47% 50%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 181 20% 18%;
+    --secondary-foreground: 181 30% 80%;
+
+    --muted: 210 15% 18%;
+    --muted-foreground: 210 10% 60%;
+
+    --accent: 181 15% 16%;
+    --accent-foreground: 181 30% 80%;
+
+    --destructive: 2 66% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 210 15% 20%;
+    --input: 210 15% 20%;
+    --ring: 181 47% 50%;
+
+    --risk-high: 2 66% 60%;
+    --risk-high-bg: 2 40% 14%;
+    --risk-watch: 38 92% 55%;
+    --risk-watch-bg: 38 60% 14%;
+    --risk-low: 142 47% 48%;
+    --risk-low-bg: 142 40% 12%;
+
+    --success: 142 47% 48%;
+    --warning: 38 92% 55%;
+    --info: 208 79% 60%;
+
+    --chart-1: 181 47% 50%;
+    --chart-2: 142 47% 48%;
+    --chart-3: 38 92% 55%;
+    --chart-4: 2 66% 60%;
+    --chart-5: 208 79% 60%;
+
+    --sidebar-background: 210 20% 7%;
+    --sidebar-foreground: 181 20% 88%;
+    --sidebar-primary: 181 47% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 15% 14%;
+    --sidebar-accent-foreground: 181 20% 90%;
+    --sidebar-border: 210 15% 14%;
+    --sidebar-ring: 181 47% 50%;
+
+    --shadow-card: 0 2px 8px rgba(0,0,0,0.3);
+    --shadow-hover: 0 4px 16px rgba(45,122,123,0.25);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 6px;
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 3px;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', 'Noto Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+}
+
+@layer utilities {
+  .risk-high {
+    color: hsl(var(--risk-high));
+    background-color: hsl(var(--risk-high-bg));
+  }
+  .risk-watch {
+    color: hsl(var(--risk-watch));
+    background-color: hsl(var(--risk-watch-bg));
+  }
+  .risk-low {
+    color: hsl(var(--risk-low));
+    background-color: hsl(var(--risk-low-bg));
+  }
+  .risk-bar-high { background-color: hsl(var(--risk-high)); }
+  .risk-bar-watch { background-color: hsl(var(--risk-watch)); }
+  .risk-bar-low { background-color: hsl(var(--risk-low)); }
+
+  .gradient-text {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .card-hover {
+    transition: box-shadow 0.2s ease-out, transform 0.2s ease-out;
+  }
+  .card-hover:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+  }
+
+  @keyframes pulse-alert {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+  .pulse-alert {
+    animation: pulse-alert 1.5s ease-in-out 3;
+  }
+
+  @keyframes bounce-dot {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .dot-bounce-1 { animation: bounce-dot 0.6s ease-in-out infinite; }
+  .dot-bounce-2 { animation: bounce-dot 0.6s ease-in-out 0.2s infinite; }
+  .dot-bounce-3 { animation: bounce-dot 0.6s ease-in-out 0.4s infinite; }
+}
+
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here.
 All colors MUST be HSL.
 */
